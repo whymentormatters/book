@@ -219,22 +219,23 @@ function initCountdownTimer() {
   const hoursElem = document.getElementById('cdHours');
   const minsElem = document.getElementById('cdMins');
   const secsElem = document.getElementById('cdSecs');
-  if (!daysElem) return;
+  if (!daysElem || !hoursElem || !minsElem || !secsElem) return;
 
-  // Set target launch date 25 days from now
-  const targetDate = new Date();
-  targetDate.setDate(targetDate.getDate() + 25);
-  targetDate.setHours(targetDate.getHours() + 14);
+  // Fixed launch timestamp (10 days from Dec 4, 2026 -> Dec 14, 2026 8:00 PM IST)
+  // Using a fixed ISO date ensures the timer genuinely counts down in real time across page reloads.
+  const targetTimestamp = new Date('2026-12-14T20:00:00+05:30').getTime();
+  let timerInterval = null;
 
   function update() {
-    const now = new Date().getTime();
-    const diff = targetDate.getTime() - now;
+    const now = Date.now();
+    const diff = targetTimestamp - now;
 
     if (diff <= 0) {
       daysElem.innerText = '00';
       hoursElem.innerText = '00';
       minsElem.innerText = '00';
       secsElem.innerText = '00';
+      if (timerInterval) clearInterval(timerInterval);
       return;
     }
 
@@ -250,7 +251,7 @@ function initCountdownTimer() {
   }
 
   update();
-  setInterval(update, 1000);
+  timerInterval = setInterval(update, 1000);
 }
 
 /* --------------------------------------------------------------------------
